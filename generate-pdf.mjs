@@ -133,9 +133,15 @@ async function generatePDF() {
     console.log(`🧹 ATS normalization: ${totalReplacements} replacements (${breakdown})`);
   }
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ 
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox']
+  });
   try {
-    const page = await browser.newPage();
+    const context = await browser.newContext({
+      ignoreHTTPSErrors: true
+    });
+    const page = await context.newPage();
 
     // Set content with file base URL for any relative resources
     await page.setContent(html, {
